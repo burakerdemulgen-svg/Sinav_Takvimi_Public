@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sınav Takvimi</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #161920;
+      --card-hover: #1b1f28;
+      --border: #252a36;
+      --text: #eef1f6;
+      --muted: #9aa3b2;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 24px 16px 40px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--card-hover);
+      border-color: #363e50;
+    }
+
+    .note-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--warn-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      font-size: 0.9rem;
+    }
+
+    .live-status {
+      display: none;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .live-status.show {
+      display: flex;
+    }
+
+    .live-status.checking {
+      background: var(--accent-soft);
+      border-color: rgba(96, 165, 250, 0.35);
+      color: #bfdbfe;
+    }
+
+    .live-status.ok {
+      background: var(--ok-soft);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: #6ee7b7;
+    }
+
+    .live-status.updated {
+      background: var(--warn-soft);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+
+    .live-status.error {
+      background: var(--danger-soft);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fca5a5;
+    }
+
+    .live-status-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-status-tag {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .live-status-time {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warn);
+      display: none;
+    }
+
+    .tab-dot.show {
+      display: inline-block;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .check-hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .check-hero-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .check-hero-main {
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .check-hero-sub {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 3px;
+    }
+
+    .check-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 15px;
+      display: grid;
+      grid-template-columns: 140px 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .check-time {
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #d6dce6;
+    }
+
+    .check-summary {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 13px;
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .prog-hero {
+      background: linear-gradient(135deg, #171d29 0%, #14171f 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .prog-targets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .target-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .prog-total-box {
+      text-align: right;
+      min-width: 118px;
+    }
+
+    .prog-total-val {
+      font-size: 1.9rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      color: var(--accent);
+    }
+
+    .prog-total-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .prog-table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+
+    table.prog-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    table.prog-table th {
+      text-align: left;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    table.prog-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    table.prog-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.prog-table tr.is-target td {
+      background: rgba(96, 165, 250, 0.06);
+    }
+
+    .bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 140px;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: #232836;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .bar-fill.done {
+      background: var(--ok);
+    }
+
+    .bar-pct {
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 38px;
+      text-align: right;
+    }
+
+    .status-text {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 720px) {
+      .check-card {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .prog-hero {
+        grid-template-columns: 1fr;
+      }
+
+      .prog-total-box {
+        text-align: left;
+      }
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #171d29 0%, #14171f 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .hero-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .hero-course {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .hero-meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+    }
+
+    .countdown-grid {
+      display: flex;
+      gap: 10px;
+    }
+
+    .cd-box {
+      min-width: 64px;
+      text-align: center;
+      padding: 10px 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+    }
+
+    .cd-val {
+      font-size: 1.45rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .cd-unit {
+      margin-top: 4px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .exam-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 118px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .exam-card:hover {
+      background: var(--card-hover);
+      border-color: #32394a;
+    }
+
+    .exam-card.next {
+      border-color: rgba(96, 165, 250, 0.55);
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.15) inset;
+    }
+
+    .exam-card.past {
+      opacity: 0.52;
+    }
+
+    .exam-card.cancelled {
+      opacity: 0.62;
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .date-col {
+      border-right: 1px solid var(--border);
+      padding-right: 12px;
+    }
+
+    .date-main {
+      font-size: 1.02rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .date-day {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .date-time {
+      margin-top: 5px;
+      font-size: 0.84rem;
+      color: var(--accent);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .course-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .course-code {
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .course-name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .course-sube {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .course-meta {
+      margin-top: 5px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+    }
+
+    .course-meta strong {
+      color: #d6dce6;
+      font-weight: 600;
+    }
+
+    .course-note {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: #fcd34d;
+    }
+
+    .right-col {
+      text-align: right;
+      min-width: 112px;
+    }
+
+    .remaining {
+      font-size: 0.96rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .remaining-sub {
+      margin-top: 3px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .badge.next {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge.updated {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .badge.past {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .badge.cancelled {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .badge.live {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    footer {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .countdown-grid {
+        justify-content: space-between;
+      }
+
+      .cd-box {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .exam-card {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .date-col {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding-right: 0;
+        padding-bottom: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 8px 12px;
+      }
+
+      .date-time {
+        margin-top: 0;
+        margin-left: auto;
+      }
+
+      .right-col {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-wrap">
+        <h1 id="pageTitle">Sınav Takvimi</h1>
+        <p class="subtitle" id="pageClock">Yükleniyor...</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="refreshBtn" title="Güncel sınav verisini yeniden yükle">Yenile</button>
+      </div>
+    </header>
+
+    <div class="live-status" id="liveStatus" role="status" aria-live="polite">
+      <div class="live-status-main">
+        <span class="live-status-tag" id="liveStatusTag"></span>
+        <span id="liveStatusText"></span>
+      </div>
+      <span class="live-status-time" id="liveStatusTime"></span>
+    </div>
+
+    <div class="note-banner" id="noteBanner"></div>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="takvim" role="tab">Sınav Takvimi</button>
+      <button type="button" class="tab-btn" data-tab="kontroller" role="tab">
+        Kontroller <span class="tab-dot" id="checkTabDot" title="Son kontrolde değişiklik bulundu"></span>
+      </button>
+    </nav>
+
+    <div class="tab-panel active" id="panel-takvim">
+      <section class="hero" id="heroSection">
+        <div>
+          <div class="hero-label" id="heroLabel">Sıradaki Sınav</div>
+          <h2 class="hero-course" id="heroCourse">—</h2>
+          <div class="hero-meta" id="heroMeta"></div>
+        </div>
+        <div class="countdown-grid" id="heroCountdown">
+          <div class="cd-box"><div class="cd-val" id="cdDays">00</div><div class="cd-unit">Gün</div></div>
+          <div class="cd-box"><div class="cd-val" id="cdHours">00</div><div class="cd-unit">Saat</div></div>
+          <div class="cd-box"><div class="cd-val" id="cdMins">00</div><div class="cd-unit">Dk</div></div>
+          <div class="cd-box"><div class="cd-val" id="cdSecs">00</div><div class="cd-unit">Sn</div></div>
+        </div>
+      </section>
+
+      <div class="summary-bar">
+        <span id="summaryLeft">—</span>
+        <span>Kaynak: <code>sinavlar.js</code></span>
+      </div>
+
+      <main class="list" id="examList"></main>
+    </div>
+
+    <div class="tab-panel" id="panel-kontroller">
+      <section class="check-hero" id="checkHero">
+        <div>
+          <div class="check-hero-title">Son Kontrol</div>
+          <div class="check-hero-main" id="lastCheckTime">Henüz kontrol yapılmadı</div>
+          <div class="check-hero-sub" id="lastCheckSub">Otomasyon çalıştığında her kontrol burada listelenir.</div>
+        </div>
+        <div id="lastCheckBadge"></div>
+      </section>
+
+      <div class="summary-bar">
+        <span id="checkSummary">0 kontrol kaydı</span>
+        <span>Kaynak: <code>econ.hacettepe.edu.tr</code></span>
+      </div>
+
+      <div class="list" id="checkList"></div>
+    </div>
+
+    <footer>
+      <span>Kaynak: <code>econ.hacettepe.edu.tr</code> · Otomatik kontrol ile güncellenir.</span>
+      <span id="footerRight"></span>
+    </footer>
+  </div>
+
+  <script src="sinavlar.js"></script>
+  <script>
+    const GUNLER = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+    const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+
+    function pad(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function parseDateTime(tarihStr, saatStr) {
+      const [y, m, d] = tarihStr.split("-").map(Number);
+      const [hh, mm] = (saatStr || "00:00").split(":").map(Number);
+      return new Date(y, m - 1, d, hh, mm, 0, 0);
+    }
+
+    function formatShortDate(dt) {
+      return `${dt.getDate()} ${AYLAR[dt.getMonth()]}`;
+    }
+
+    function formatFullClock(dt) {
+      return `${dt.getDate()} ${AYLAR[dt.getMonth()]} ${dt.getFullYear()} ${GUNLER[dt.getDay()]} · ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`;
+    }
+
+    function formatTimeRange(exam) {
+      return exam.bitis ? `${exam.baslangic}–${exam.bitis}` : exam.baslangic;
+    }
+
+    function formatRemaining(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      if (days >= 1) {
+        return { main: `${days} gün ${hours} sa`, sub: `${mins} dk sonra` };
+      }
+      if (hours >= 1) {
+        return { main: `${hours} sa ${mins} dk`, sub: "Bugün / Çok yakın" };
+      }
+      const secs = totalSec % 60;
+      return { main: `${mins} dk ${pad(secs)} sn`, sub: "Son dakika!" };
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text == null ? "" : String(text);
+      return div.innerHTML;
+    }
+
+    function prepareExams(data) {
+      return (data.sinavlar || [])
+        .map((e) => {
+          const start = parseDateTime(e.tarih, e.baslangic);
+          const end = e.bitis ? parseDateTime(e.tarih, e.bitis) : new Date(start.getTime() + 60 * 60 * 1000);
+          return { ...e, start, end };
+        })
+        .sort((a, b) => a.start - b.start);
+    }
+
+    function render() {
+      const data = window.SINAV_VERISI;
+      const now = new Date();
+      document.getElementById("pageClock").textContent = formatFullClock(now);
+
+      if (!data || !Array.isArray(data.sinavlar)) {
+        document.getElementById("pageTitle").textContent = "Sınav Takvimi";
+        document.getElementById("heroCourse").textContent = "sinavlar.js yüklenemedi";
+        return;
+      }
+
+      document.getElementById("pageTitle").textContent = data.donem || "Sınav Takvimi";
+      document.title = data.donem || "Sınav Takvimi";
+
+      const noteBanner = document.getElementById("noteBanner");
+      if (data.guncelleme_notu && data.guncelleme_notu.trim() !== "") {
+        noteBanner.style.display = "block";
+        noteBanner.textContent = data.guncelleme_notu;
+      } else {
+        noteBanner.style.display = "none";
+      }
+
+      const exams = prepareExams(data);
+      const activeExams = exams.filter((e) => e.durum !== "iptal");
+      const nextExam = activeExams.find((e) => e.end > now) || null;
+      const doneCount = activeExams.filter((e) => e.end <= now).length;
+      const remainingCount = activeExams.length - doneCount;
+
+      document.getElementById("summaryLeft").textContent =
+        `Toplam ${activeExams.length} sınav · ${remainingCount} kalan · ${doneCount} tamamlandı`;
+
+      if (nextExam) {
+        const isLive = nextExam.start <= now && nextExam.end > now;
+        document.getElementById("heroLabel").textContent = isLive ? "Şu An Sınavda" : "Sıradaki Sınav";
+        document.getElementById("heroCourse").textContent =
+          `${nextExam.kod} · ${nextExam.ad}${nextExam.sube ? " (Şube " + nextExam.sube + ")" : ""}`;
+        document.getElementById("heroMeta").innerHTML =
+          `<span>${formatShortDate(nextExam.start)} ${GUNLER[nextExam.start.getDay()]}</span>` +
+          `<span>${escapeHtml(formatTimeRange(nextExam))}</span>` +
+          `<span>Salon: ${escapeHtml(nextExam.salon)}</span>` +
+          `<span>${escapeHtml(nextExam.hoca)}</span>`;
+
+        const diffMs = Math.max(0, nextExam.start - now);
+        const totalSec = Math.floor(diffMs / 1000);
+        const d = Math.floor(totalSec / 86400);
+        const h = Math.floor((totalSec % 86400) / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        document.getElementById("cdDays").textContent = pad(d);
+        document.getElementById("cdHours").textContent = pad(h);
+        document.getElementById("cdMins").textContent = pad(m);
+        document.getElementById("cdSecs").textContent = pad(s);
+        document.getElementById("heroCountdown").style.display = "flex";
+      } else {
+        document.getElementById("heroLabel").textContent = "Durum";
+        document.getElementById("heroCourse").textContent = "Tüm sınavlar tamamlandı";
+        document.getElementById("heroMeta").textContent = "";
+        document.getElementById("heroCountdown").style.display = "none";
+      }
+
+      const listEl = document.getElementById("examList");
+      listEl.innerHTML = exams.map((e) => {
+        const isCancelled = e.durum === "iptal";
+        const isPast = !isCancelled && e.end <= now;
+        const isLive = !isCancelled && e.start <= now && e.end > now;
+        const isNext = nextExam && e === nextExam;
+
+        const classes = ["exam-card"];
+        if (isCancelled) classes.push("cancelled");
+        else if (isPast) classes.push("past");
+        else if (isNext) classes.push("next");
+
+        let rightHtml = "";
+        if (isCancelled) {
+          rightHtml = `<div class="remaining">İptal</div><span class="badge cancelled">İptal</span>`;
+        } else if (isPast) {
+          rightHtml = `<div class="remaining">Bitti</div><span class="badge past">Tamamlandı</span>`;
+        } else if (isLive) {
+          rightHtml = `<div class="remaining">Başladı</div><span class="badge live">Devam ediyor</span>`;
+        } else {
+          const rem = formatRemaining(e.start - now);
+          rightHtml = `<div class="remaining">${escapeHtml(rem.main)}</div><div class="remaining-sub">${escapeHtml(rem.sub)}</div>`;
+          if (isNext) rightHtml += `<span class="badge next">Sıradaki</span>`;
+        }
+
+        if (e.durum === "guncellendi" && !isPast && !isCancelled) {
+          rightHtml += ` <span class="badge updated">Güncellendi</span>`;
+        }
+
+        return `
+          <article class="${classes.join(" ")}">
+            <div class="date-col">
+              <div class="date-main">${escapeHtml(formatShortDate(e.start))}</div>
+              <div class="date-day">${escapeHtml(GUNLER[e.start.getDay()])}</div>
+              <div class="date-time">${escapeHtml(formatTimeRange(e))}</div>
+            </div>
+            <div>
+              <div class="course-top">
+                <span class="course-code">${escapeHtml(e.kod)}</span>
+                <span class="course-name">${escapeHtml(e.ad)}</span>
+                ${e.sube ? `<span class="course-sube">Şube ${escapeHtml(e.sube)}</span>` : ""}
+              </div>
+              <div class="course-meta">
+                <span>Salon: <strong>${escapeHtml(e.salon)}</strong></span>
+                <span>Hoca: <strong>${escapeHtml(e.hoca)}</strong></span>
+              </div>
+              ${e.not ? `<div class="course-note">Not: ${escapeHtml(e.not)}</div>` : ""}
+            </div>
+            <div class="right-col">${rightHtml}</div>
+          </article>
+        `;
+      }).join("");
+
+      const lastExam = activeExams[activeExams.length - 1];
+      document.getElementById("footerRight").textContent =
+        lastExam ? `Son sınav: ${formatShortDate(lastExam.start)} ${GUNLER[lastExam.start.getDay()]}` : "";
+      renderChecks(data.kontroller || []);
+    }
+
+        function getCheckBadge(durum) {
+      if (durum === "degisti") {
+        return `<span class="badge updated">Değişiklik var</span>`;
+      }
+      if (durum === "hata") {
+        return `<span class="badge cancelled">Hata</span>`;
+      }
+      return `<span class="badge past">Değişiklik yok</span>`;
+    }
+
+    function renderChecks(checks) {
+      const sorted = [...checks].sort((a, b) => String(b.zaman || "").localeCompare(String(a.zaman || "")));
+      const dot = document.getElementById("checkTabDot");
+      const lastTime = document.getElementById("lastCheckTime");
+      const lastSub = document.getElementById("lastCheckSub");
+      const lastBadge = document.getElementById("lastCheckBadge");
+      const summary = document.getElementById("checkSummary");
+      const list = document.getElementById("checkList");
+
+      summary.textContent = `${sorted.length} kontrol kaydı`;
+
+      if (sorted.length === 0) {
+        dot.classList.remove("show");
+        lastTime.textContent = "Henüz kontrol yapılmadı";
+        lastSub.textContent = "Otomasyon çalıştığında her kontrol burada listelenir.";
+        lastBadge.innerHTML = "";
+        list.innerHTML = `<div class="empty-state">Henüz kaydedilmiş kontrol yok.</div>`;
+        return;
+      }
+
+      const latest = sorted[0];
+      lastTime.textContent = latest.zaman || "—";
+      lastSub.textContent = latest.ozet || "";
+      lastBadge.innerHTML = getCheckBadge(latest.durum);
+
+      if (latest.durum === "degisti") dot.classList.add("show");
+      else dot.classList.remove("show");
+
+      list.innerHTML = sorted.map((c) => `
+        <article class="check-card">
+          <div class="check-time">${escapeHtml(c.zaman || "—")}</div>
+          <div class="check-summary">${escapeHtml(c.ozet || "")}</div>
+          <div>${getCheckBadge(c.durum)}</div>
+        </article>
+      `).join("");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${target}`));
+      });
+    });
+
+    let liveCheckInFlight = false;
+
+    function setLiveStatus(kind, tag, text, timeText) {
+      const box = document.getElementById("liveStatus");
+      const tagEl = document.getElementById("liveStatusTag");
+      const textEl = document.getElementById("liveStatusText");
+      const timeEl = document.getElementById("liveStatusTime");
+
+      box.className = `live-status show ${kind}`;
+      tagEl.textContent = tag;
+      textEl.textContent = text || "";
+      timeEl.textContent = timeText || "";
+    }
+
+    function showLatestCheckStatus() {
+      const checks = (window.SINAV_VERISI && Array.isArray(window.SINAV_VERISI.kontroller)) ? window.SINAV_VERISI.kontroller : [];
+      if (checks.length === 0) return;
+      const latest = [...checks].sort((a, b) => String(b.zaman || "").localeCompare(String(a.zaman || "")))[0];
+      const timeLabel = latest.zaman ? "Son kontrol: " + latest.zaman : "";
+      if (latest.durum === "degisti") {
+        setLiveStatus("updated", "Güncellendi:", latest.ozet || "", timeLabel);
+      } else if (latest.durum === "hata") {
+        setLiveStatus("error", "Kontrol hatası:", latest.ozet || "", timeLabel);
+      } else {
+        setLiveStatus("ok", "Güncel:", latest.ozet || "", timeLabel);
+      }
+    }
+
+    async function runLiveCheck() {
+      if (liveCheckInFlight) return;
+      const btn = document.getElementById("refreshBtn");
+      liveCheckInFlight = true;
+      btn.disabled = true;
+      btn.textContent = "Yenileniyor...";
+      try {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = "sinavlar.js?t=" + Date.now();
+          s.onload = () => { s.remove(); resolve(); };
+          s.onerror = () => { s.remove(); reject(new Error("Veri yenilenemedi")); };
+          document.body.appendChild(s);
+        });
+        render();
+        showLatestCheckStatus();
+      } catch (err) {
+        showLatestCheckStatus();
+      } finally {
+        liveCheckInFlight = false;
+        btn.disabled = false;
+        btn.textContent = "Yenile";
+      }
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      runLiveCheck();
+    });
+
+    render();
+    setInterval(render, 1000);
+    showLatestCheckStatus();
+  </script>
+</body>
+</html>
