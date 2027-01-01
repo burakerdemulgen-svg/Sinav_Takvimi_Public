@@ -3,6 +3,11 @@ window.SINAV_VERISI = {
   "guncelleme_notu": "",
   "kontroller": [
     {
+      "zaman": "2027-01-02 02:22",
+      "durum": "degisiklik_yok",
+      "ozet": "econ.hacettepe.edu.tr (final_program_301226.pdf, PDF: 30 Aralık 2026) kontrol edildi; 6 bölüm dersinin tamamı birebir eşleşiyor."
+    },
+    {
       "zaman": "2027-01-01 17:40",
       "durum": "degisiklik_yok",
       "ozet": "econ.hacettepe.edu.tr (final_program_301226.pdf, PDF: 30 Aralık 2026) kontrol edildi; 6 bölüm dersinin tamamı birebir eşleşiyor."
